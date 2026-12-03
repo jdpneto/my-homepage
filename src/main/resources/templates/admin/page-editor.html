@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin — Edit Page</title>
     <link rel="stylesheet" th:href="@{/css/terminal.css}">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+    <link rel="stylesheet" th:href="@{/vendor/easymde/2.21.0/easymde.min.css}">
 </head>
 <body>
     <nav th:replace="~{admin/fragments :: admin-nav('pages')}"></nav>
@@ -69,7 +69,7 @@
             </form>
         </div>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+    <script th:src="@{/vendor/easymde/2.21.0/easymde.min.js}"></script>
     <script th:src="@{/js/admin.js}"></script>
     <script th:src="@{/js/image-gallery.js}"></script>
 </body>

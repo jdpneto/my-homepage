@@ -39,7 +39,8 @@ public class VideoMetadataExtractor {
         try {
             json = runner.run(List.of(
                     "ffprobe", "-v", "quiet", "-print_format", "json",
-                    "-show_format", "-show_streams", file.toString()));
+                    "-show_format", "-show_streams",
+                    "-format_whitelist", VideoPosterGenerator.MOV_DEMUXERS, file.toString()));
         } catch (Exception e) {
             return new Result(null, null, null, null);
         }

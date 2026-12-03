@@ -17,6 +17,12 @@ public class VideoPosterGenerator {
         void run(List<String> args) throws Exception;
     }
 
+    /**
+     * ffmpeg's MOV/MP4 demuxer short name. Passed as {@code -format_whitelist} so only that
+     * demuxer may open uploaded videos (anything else, e.g. Matroska, AVI or HLS, is refused).
+     */
+    static final String MOV_DEMUXERS = "mov,mp4,m4a,3gp,3g2,mj2";
+
     private final PosterRunner runner;
 
     public VideoPosterGenerator() {
@@ -35,7 +41,7 @@ public class VideoPosterGenerator {
             // clips (e.g. iPhone 1-second snippets) where -ss 00:00:01 + -vframes 1
             // exits 0 but writes nothing.
             runner.run(List.of(
-                    "ffmpeg", "-y", "-i", src.toString(),
+                    "ffmpeg", "-y", "-format_whitelist", MOV_DEMUXERS, "-i", src.toString(),
                     "-frames:v", "1", "-vf", "scale=1600:-2", out.toString()));
         } catch (IOException e) {
             throw e;
