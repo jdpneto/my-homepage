@@ -51,6 +51,24 @@ class WebDavUserAdminIT {
     }
 
     @Test
+    @WithMockUser(roles = "ADMIN")
+    void wipe_confirmations_keep_the_username_out_of_event_handlers() throws Exception {
+        mvc.perform(post("/admin/webdav-users").with(csrf())
+                        .param("username", "bob")
+                        .param("password", "password1234"))
+                .andExpect(status().is3xxRedirection());
+
+        String html = mvc.perform(get("/admin/webdav-users"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(html).contains("data-confirm=\"Delete all files for bob? This cannot be undone.\"");
+        assertThat(html).contains("data-confirm=\"Delete user bob and all their files? This cannot be undone.\"");
+        assertThat(html).contains("onsubmit=\"return confirm(this.dataset.confirm)\"");
+        assertThat(html).doesNotContainPattern("onsubmit=\"[^\"]*bob");
+    }
+
+    @Test
     void unauthenticated_request_is_redirected_to_login() throws Exception {
         mvc.perform(get("/admin/webdav-users"))
                 .andExpect(status().is3xxRedirection())

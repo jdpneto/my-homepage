@@ -41,13 +41,15 @@
                             style="color: var(--accent); background: none; border: none; font-family: inherit; font-size: 12px; cursor: pointer;">reset</button>
                 </form>
                 <form th:unless="${row.protectedFolder}" th:action="@{/admin/webdav-users/{id}/clear-data(id=${row.user.id})}" method="post" style="display:inline;"
-                      th:attr="onsubmit=|return confirm('Delete all files for ${row.user.username}? This cannot be undone.')|">
+                      th:data-confirm="|Delete all files for ${row.user.username}? This cannot be undone.|"
+                      onsubmit="return confirm(this.dataset.confirm)">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <button type="submit"
                             style="color: #ffaa00; background: none; border: none; font-family: inherit; font-size: 12px; cursor: pointer;">clear data</button>
                 </form>
                 <form th:unless="${row.protectedFolder}" th:action="@{/admin/webdav-users/{id}/delete(id=${row.user.id})}" method="post" style="display:inline;"
-                      th:attr="onsubmit=|return confirm('Delete user ${row.user.username} and all their files? This cannot be undone.')|">
+                      th:data-confirm="|Delete user ${row.user.username} and all their files? This cannot be undone.|"
+                      onsubmit="return confirm(this.dataset.confirm)">
                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                     <button type="submit"
                             style="color: #ff4444; background: none; border: none; font-family: inherit; font-size: 12px; cursor: pointer;">delete</button>
