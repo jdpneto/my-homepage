@@ -29,11 +29,18 @@ public class FfmpegFrameExtractor implements FrameExtractor {
         }
     }
 
-    private static void run(Path mp4, Path jpg, boolean seek) throws IOException {
+    static List<String> command(Path mp4, Path jpg, boolean seek) {
         List<String> cmd = new ArrayList<>(List.of("ffmpeg", "-nostdin", "-v", "error", "-y"));
         if (seek) cmd.addAll(List.of("-ss", "1"));
-        cmd.addAll(List.of("-i", mp4.toString(), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4",
+        // Force the MOV/MP4 demuxer: camera clips are always MP4, and skipping probing keeps
+        // ffmpeg's other (more exotic, more CVE-prone) demuxers away from uploaded bytes.
+        cmd.addAll(List.of("-f", "mov", "-i", mp4.toString(), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4",
                 jpg.toString()));
+        return cmd;
+    }
+
+    private static void run(Path mp4, Path jpg, boolean seek) throws IOException {
+        List<String> cmd = command(mp4, jpg, seek);
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .start();
         try {
