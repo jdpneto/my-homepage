@@ -60,4 +60,25 @@ class MarkdownServiceTest {
         assertThat(html).contains("href");
         assertThat(html).contains("https://example.com");
     }
+
+    @Test
+    void renderHeadingAndGfmTable() {
+        String html = markdownService.render("""
+                ## Specs
+
+                | Name | Value |
+                |------|------:|
+                | a    | 1     |
+                | b    | 2     |
+                """);
+        assertThat(html).contains("<h2>Specs</h2>");
+        assertThat(html).contains("<table>");
+        assertThat(html).contains("<thead>");
+        assertThat(html).contains("<tbody>");
+        assertThat(html).containsPattern("<th[^>]*>Name</th>");
+        assertThat(html).containsPattern("<th[^>]*>Value</th>");
+        assertThat(html).containsPattern("<td[^>]*>a</td>");
+        assertThat(html).containsPattern("<td[^>]*>2</td>");
+        assertThat(html.indexOf("<h2>")).isLessThan(html.indexOf("<table>"));
+    }
 }
