@@ -90,6 +90,46 @@ class AdminControllerTest {
                 .andExpect(view().name("admin/pages"));
     }
 
+    private static final String EASYMDE = "/vendor/easymde/2.21.0/";
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void postEditor_rendersWithVendoredEasyMde() throws Exception {
+        mockMvc.perform(get("/admin/posts/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/post-editor"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<script src=\"" + EASYMDE + "easymde.min.js\"></script>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"" + EASYMDE + "easymde.min.css\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("cdn.jsdelivr.net"))));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void pageEditor_rendersWithVendoredEasyMde() throws Exception {
+        mockMvc.perform(get("/admin/pages/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/page-editor"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "<script src=\"" + EASYMDE + "easymde.min.js\"></script>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(
+                        "href=\"" + EASYMDE + "easymde.min.css\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("cdn.jsdelivr.net"))));
+    }
+
+    @Test
+    void vendoredEasyMde_isServedAsStaticResource() throws Exception {
+        mockMvc.perform(get(EASYMDE + "easymde.min.js"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("easymde v2.21.0")));
+        mockMvc.perform(get(EASYMDE + "easymde.min.css"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/css"));
+    }
+
     @Test
     @WithMockUser(roles = "ADMIN")
     void createPost_savesAndRedirects() throws Exception {
