@@ -158,8 +158,29 @@ check() {
 
 check "davidneto.eu homepage"                    "200" "https://davidneto.eu/"
 check "www redirect / passthrough"               "200" "https://www.davidneto.eu/"
-check "cloud.davidneto.eu unauth (expect 401)"   "401" -X PROPFIND "https://cloud.davidneto.eu/"
 check "admin login page reachable"               "200" "https://davidneto.eu/admin/login"
+
+# cloud.davidneto.eu accepts only post-quantum TLS (X25519MLKEM768, see Caddyfile);
+# macOS curl (LibreSSL) can't connect, so this check speaks HTTP over an OpenSSL >= 3.5
+# s_client, which also proves the PQ handshake works. Expect 401 (no credentials).
+pq_openssl=""
+for o in /opt/homebrew/bin/openssl /usr/local/bin/openssl openssl; do
+    if command -v "$o" >/dev/null 2>&1 && "$o" list -kem-algorithms 2>/dev/null | grep -qi mlkem768; then
+        pq_openssl="$o"; break
+    fi
+done
+if [ -n "$pq_openssl" ]; then
+    code="$(printf 'PROPFIND / HTTP/1.1\r\nHost: cloud.davidneto.eu\r\nDepth: 0\r\nConnection: close\r\n\r\n' \
+        | "$pq_openssl" s_client -quiet -connect cloud.davidneto.eu:443 -servername cloud.davidneto.eu \
+            -groups X25519MLKEM768 2>/dev/null | head -1 | awk '{print $2}')"
+    if [ "$code" = "401" ]; then
+        echo "  OK    cloud.davidneto.eu unauth over PQ TLS (401)"
+    else
+        echo "  FAIL  cloud.davidneto.eu unauth over PQ TLS (got ${code:-no response}, expected 401)"
+    fi
+else
+    echo "  SKIP  cloud.davidneto.eu: no OpenSSL with ML-KEM here (brew install openssl@3)"
+fi
 
 echo ""
 if [ "$MODE" = "full" ]; then
