@@ -30,27 +30,9 @@ drop.davidneto.eu {
 	}
 }
 
-bordofix.davidneto.eu {
-	reverse_proxy bordofix-app:3000 {
-		header_up X-Forwarded-For {http.request.remote.host}
-		header_up X-Forwarded-Proto {scheme}
-		header_up X-Forwarded-Host {host}
-	}
-}
-
-bordofix-api.davidneto.eu {
-	# Only the Supabase APIs the app, e-mail links and webhooks use (2026-12-03 audit).
-	# Studio (/), postgres-meta (/pg/) and MCP stay off the internet: the team reaches
-	# Studio through an SSH tunnel to Kong.
-	@api path /auth/v1/* /rest/v1/* /graphql/v1 /graphql/v1/* /realtime/v1/* /storage/v1/* /functions/v1/* /.well-known/oauth-authorization-server
-	handle @api {
-		reverse_proxy bordofix-kong:8000 {
-			header_up X-Forwarded-For {http.request.remote.host}
-			header_up X-Forwarded-Proto {scheme}
-			header_up X-Forwarded-Host {host}
-		}
-	}
-	handle {
-		respond 404
-	}
+bordofix.davidneto.eu, bordofix-api.davidneto.eu {
+	# 2026-12-05: BordoFix production offline until the security updates (Postgres 17.12,
+	# storage-api 1.98.7, Kong 3.9.5, Node 24) reach it. The containers keep running.
+	# To reopen: git revert this commit and reload Caddy.
+	respond "BordoFix em manutenção" 503
 }
