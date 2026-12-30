@@ -132,7 +132,7 @@
         <dependency>
             <groupId>io.milton</groupId>
             <artifactId>milton-server-ce</artifactId>
-            <version>4.2.0.2712</version>
+            <version>4.2.0.2798</version>
         </dependency>
     </dependencies>
     <build>
