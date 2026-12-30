@@ -19,6 +19,13 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Stay on the Java 21 LTS line (security patches until 2029+). Moving to the next
+    # LTS (25) is a deliberate change, not a weekly bump; non-LTS lines (27) never.
+    ignore:
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
+      - dependency-name: amazoncorretto
+        update-types: [version-update:semver-major]
     groups:
       docker-minor-patch:
         patterns: ["*"]
