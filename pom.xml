@@ -16,6 +16,12 @@
     <description>Personal homepage and blog</description>
     <properties>
         <java.version>21</java.version>
+        <!-- 2026-12-30: ahead of Boot 4.2.1. Jackson x.10 fixes CVE-2026-142547 (pre-auth hash-collision DoS
+             via any JSON body); Thymeleaf 3.1.8 fixes restricted-mode bypasses (not reachable here). Remove when Boot ships them. -->
+        <jackson-bom.version>3.1.10</jackson-bom.version>
+        <jackson-2-bom.version>2.21.10</jackson-2-bom.version>
+        <thymeleaf.version>3.1.8.RELEASE</thymeleaf.version>
+        <thymeleaf-extras-springsecurity.version>3.1.8.RELEASE</thymeleaf-extras-springsecurity.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -82,7 +88,7 @@
         <dependency>
             <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
             <artifactId>owasp-java-html-sanitizer</artifactId>
-            <version>20261110.1</version>
+            <version>20261230.1</version>
         </dependency>
         <dependency>
             <groupId>com.drewnoakes</groupId>
